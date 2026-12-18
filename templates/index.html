@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Quoridor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: 24px 16px;
+      background: radial-gradient(circle at top, #1d2330 0%, #11151c 70%);
+      color: #eef2f7;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .turn-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 14px;
+      background: #202736;
+      border: 1px solid #334055;
+      letter-spacing: 0.2px;
+    }
+    .turn-badge.blue { border-color: #4ea8de; color: #8ecdf2; }
+    .turn-badge.red { border-color: #ff6b6b; color: #ffadad; }
+    .turn-badge.win { border-color: #f5c542; color: #ffe28a; }
+    .hint {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    button {
+      padding: 7px 14px;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      background: #1f2633;
+      color: #dce4f0;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.08s;
+    }
+    button:hover { background: #293244; }
+    button:active { transform: translateY(1px); }
+    .status {
+      min-height: 20px;
+      font-size: 13px;
+      color: #fca5a5;
+    }
+    .board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      background: #171c26;
+      border: 1px solid #283142;
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+    .rack {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 540px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #1d2432;
+      border: 1px solid #2a3447;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .rack.active-red {
+      border-color: rgba(255, 107, 107, 0.75);
+      box-shadow: 0 0 14px rgba(255, 107, 107, 0.2);
+    }
+    .rack.active-blue {
+      border-color: rgba(78, 168, 222, 0.75);
+      box-shadow: 0 0 14px rgba(78, 168, 222, 0.2);
+    }
+    .rack-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      min-width: 95px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff6b6b; }
+    .dot.blue { background: #4ea8de; }
+    .wall-stocks {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .wall-pip {
+      width: 8px;
+      height: 24px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #f9d86c, #d9a426);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .wall-pip.used {
+      background: #2b3446;
+      box-shadow: none;
+      opacity: 0.45;
+      transform: scaleY(0.85);
+    }
+    .rack-count {
+      font-size: 12px;
+      color: #94a3b8;
+      min-width: 44px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    svg {
+      background: #141923;
+      border-radius: 10px;
+      border: 1px solid #263042;
+      display: block;
+    }
+    .cell {
+      fill: #252e3f;
+      stroke: #1b2230;
+      stroke-width: 1.5;
+      cursor: pointer;
+      transition: fill 0.12s;
+    }
+    .cell:hover { fill: #313d54; }
+    .cell.goal-blue { fill: #233346; }
+    .cell.goal-blue:hover { fill: #2b4059; }
+    .cell.goal-red { fill: #362733; }
+    .cell.goal-red:hover { fill: #463242; }
+    .slot-hit {
+      fill: transparent;
+      cursor: pointer;
+    }
+    .wall {
+      fill: url(#wallGrad);
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+      pointer-events: none;
+    }
+    .wall-preview {
+      fill: rgba(250, 224, 122, 0.55);
+      stroke: #fae07a;
+      stroke-width: 1;
+      pointer-events: none;
+    }
+    .p1 { fill: #4ea8de; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+    .p2 { fill: #ff6b6b; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); pointer-events: none; }
+    .turn-ring {
+      fill: none;
+      stroke-width: 2.5;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div class="header">
+    <div id="info" class="turn-badge">Loading...</div>
+    <button onclick="resetGame()">New game</button>
+  </div>
+
+  <div class="status" id="msg"></div>
+
+  <div class="board-wrap">
+    <div id="rackRed" class="rack">
+      <div class="rack-label"><span class="dot red"></span>Red</div>
+      <div id="wallsRed" class="wall-stocks"></div>
+      <div id="countRed" class="rack-count">10 / 10</div>
+    </div>
+
+    <svg id="board" width="540" height="540" viewBox="0 0 540 540"></svg>
+
+    <div id="rackBlue" class="rack">
+      <div class="rack-label"><span class="dot blue"></span>Blue</div>
+      <div id="wallsBlue" class="wall-stocks"></div>
+      <div id="countBlue" class="rack-count">10 / 10</div>
+    </div>
+  </div>
+
+  <script>
+    const SIZE = 9, CELL = 52, GAP = 8, PAD = 14, MAX_WALLS = 10;
+    let currentState = null;
+    let hoverWall = null; // { r, c, dir }
+    let rotateOverride = false;
+
+    function cellXY(r, c) {
+      const visualR = SIZE - 1 - r;
+      return [PAD + c * (CELL + GAP), PAD + visualR * (CELL + GAP)];
+    }
+
+    function wallRectAttrs(r, c, dir) {
+      const [x, y] = cellXY(r + 1, c);
+      if (dir === 0) {
+        return { x: x + CELL, y: y + GAP, width: GAP, height: CELL * 2 + GAP, rx: 3 };
+      }
+      return { x, y: y + CELL, width: CELL * 2 + GAP, height: GAP, rx: 3 };
+    }
+
+    async function fetchState() {
+      const res = await fetch("/api/state");
+      currentState = await res.json();
+      render();
+    }
+
+    async function sendMove(r, c, action, direction = 0) {
+      const res = await fetch("/api/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ r, c, action, direction }),
+      });
+      const data = await res.json();
+      currentState = data.state;
+      hoverWall = null;
+      rotateOverride = false;
+      document.getElementById("msg").textContent = data.ok ? "" : (data.error || "Invalid move");
+      render();
+    }
+
+    async function resetGame() {
+      const res = await fetch("/api/reset", { method: "POST" });
+      const data = await res.json();
+      currentState = data.state;
+      hoverWall = null;
+      rotateOverride = false;
+      document.getElementById("msg").textContent = "";
+      render();
+    }
+
+    function el(tag, attrs = {}) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      return node;
+    }
+
+    function renderWallRack(containerId, countId, remaining) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      for (let i = 0; i < MAX_WALLS; i++) {
+        const pip = document.createElement("div");
+        pip.className = "wall-pip" + (i >= remaining ? " used" : "");
+        container.appendChild(pip);
+      }
+      document.getElementById(countId).textContent = `${remaining} / ${MAX_WALLS}`;
+    }
+
+    function activeWallsLeft(s) {
+      return s.turn === 1 ? s.walls_left_p1 : s.walls_left_p2;
+    }
+
+    function render() {
+      const svg = document.getElementById("board");
+      svg.innerHTML = "";
+      const s = currentState;
+
+      const defs = el("defs");
+      const grad = el("linearGradient", { id: "wallGrad", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+      grad.appendChild(el("stop", { offset: "0%", "stop-color": "#fae07a" }));
+      grad.appendChild(el("stop", { offset: "100%", "stop-color": "#d49b1e" }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      const info = document.getElementById("info");
+      if (s.winner !== null) {
+        info.textContent = `Winner: ${s.winner === 1 ? "Blue" : "Red"}`;
+        info.className = "turn-badge win";
+      } else {
+        info.textContent = `Turn: ${s.turn === 1 ? "Blue" : "Red"}`;
+        info.className = `turn-badge ${s.turn === 1 ? "blue" : "red"}`;
+      }
+
+      renderWallRack("wallsRed", "countRed", s.walls_left_p2);
+      renderWallRack("wallsBlue", "countBlue", s.walls_left_p1);
+      document.getElementById("rackRed").classList.toggle("active-red", s.winner === null && s.turn === 0);
+      document.getElementById("rackBlue").classList.toggle("active-blue", s.winner === null && s.turn === 1);
+
+      // cells
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const [x, y] = cellXY(r, c);
+          let cls = "cell";
+          if (r === 8) cls += " goal-blue";
+          if (r === 0) cls += " goal-red";
+          const rect = el("rect", { class: cls, x, y, width: CELL, height: CELL, rx: 7 });
+          rect.onclick = () => sendMove(r, c, 0, 0);
+          svg.appendChild(rect);
+        }
+      }
+
+      // hoverable wall gaps (anchors 0..7)
+      const canPlaceWall = s.winner === null && activeWallsLeft(s) > 0;
+      if (canPlaceWall) {
+        for (let r = 0; r < SIZE - 1; r++) {
+          for (let c = 0; c < SIZE - 1; c++) {
+            const [x, y] = cellXY(r + 1, c);
+
+            // vertical gap
+            const vHit = el("rect", {
+              class: "slot-hit",
+              x: x + CELL,
+              y: y + GAP,
+              width: GAP,
+              height: CELL * 2 + GAP,
+            });
+            vHit.onmouseenter = () => {
+              hoverWall = { r, c, baseDir: 0 };
+              renderPreviewOnly();
+            };
+            vHit.onmouseleave = () => {
+              hoverWall = null;
+              rotateOverride = false;
+              renderPreviewOnly();
+            };
+            vHit.onmousedown = (e) => {
+              if (e.button === 2) {
+                rotateOverride = !rotateOverride;
+                renderPreviewOnly();
+              }
+            };
+            vHit.onclick = () => {
+              const dir = rotateOverride ? 1 : 0;
+              sendMove(r, c, 1, dir);
+            };
+            svg.appendChild(vHit);
+
+            // horizontal gap
+            const hHit = el("rect", {
+              class: "slot-hit",
+              x,
+              y: y + CELL,
+              width: CELL * 2 + GAP,
+              height: GAP,
+            });
+            hHit.onmouseenter = () => {
+              hoverWall = { r, c, baseDir: 1 };
+              renderPreviewOnly();
+            };
+            hHit.onmouseleave = () => {
+              hoverWall = null;
+              rotateOverride = false;
+              renderPreviewOnly();
+            };
+            hHit.onmousedown = (e) => {
+              if (e.button === 2) {
+                rotateOverride = !rotateOverride;
+                renderPreviewOnly();
+              }
+            };
+            hHit.onclick = () => {
+              const dir = rotateOverride ? 0 : 1;
+              sendMove(r, c, 1, dir);
+            };
+            svg.appendChild(hHit);
+          }
+        }
+      }
+
+      // placed walls
+      for (const [r, c, dir] of s.occupied_walls) {
+        svg.appendChild(el("rect", { class: "wall", ...wallRectAttrs(r, c, dir) }));
+      }
+
+      // preview layer
+      const previewGroup = el("g", { id: "previewLayer" });
+      svg.appendChild(previewGroup);
+
+      // players
+      for (const [pos, cls, ringColor, isActive] of [
+        [s.p1, "p1", "#8ecdf2", s.winner === null && s.turn === 1],
+        [s.p2, "p2", "#ffadad", s.winner === null && s.turn === 0],
+      ]) {
+        const [x, y] = cellXY(pos[0], pos[1]);
+        const cx = x + CELL / 2;
+        const cy = y + CELL / 2;
+        if (isActive) {
+          svg.appendChild(el("circle", { class: "turn-ring", cx, cy, r: CELL * 0.41, stroke: ringColor }));
+        }
+        svg.appendChild(el("circle", { class: cls, cx, cy, r: CELL * 0.32 }));
+        svg.appendChild(el("circle", { cx: cx - 4, cy: cy - 5, r: CELL * 0.09, fill: "rgba(255,255,255,0.35)" }));
+      }
+
+      renderPreviewOnly();
+    }
+
+    function renderPreviewOnly() {
+      const layer = document.getElementById("previewLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      if (!hoverWall || !currentState || currentState.winner !== null) return;
+      const dir = rotateOverride ? (1 - hoverWall.baseDir) : hoverWall.baseDir;
+      layer.appendChild(el("rect", { class: "wall-preview", ...wallRectAttrs(hoverWall.r, hoverWall.c, dir) }));
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() === "r" && hoverWall) {
+        rotateOverride = !rotateOverride;
+        renderPreviewOnly();
+      }
+    });
+
+    fetchState();
+  </script>
+</body>
+</html>
