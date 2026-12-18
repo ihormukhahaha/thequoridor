@@ -47,7 +47,7 @@ end
 API-->>UI: JSON state + ok/error
 ```
 
-![Board preview](assets/thequoridor_img_1.png)
+![Board preview](assets/thequoridor_img_2.png)
 
 <!-- Optional exported assets (add PNG/SVG files to assets/):
 ![Graph checks](assets/graph_checks.png)
