@@ -1,3 +1,17 @@
+# The Quoridor (Concept & Prototype)
+
+This repository presents a **concept and playable prototype** of Quoridor, not a finished production release. The goal is to demonstrate how the game mechanics can work in practice: representing the 9×9 board as an undirected graph, validating moves and jumps, enforcing wall placement rules with path reachability checks, and pairing the engine with a lightweight Flask/SVG web board.
+
+- **Authorship note**: the backend and core game logic (`game_logic.py`, `game_state.py`, `main.py`) were implemented manually by me; the frontend prototype (`templates/index.html`) was built with AI assistance to test moves, wall previews, and turn flow.
+- **Documentation PDF**: [thequoridor.pdf](./thequoridor.pdf)
+
+## Core Idea & Graph Model
+- **Board graph (`game_logic.py`)**: 9×9 4-connected grid stored as an adjacency dictionary (`dict[tuple[int, int], set[tuple[int, int]]]`). Walls remove undirected edges on a temporary copy of the graph.
+- **Movement & jumps (`step`)**: standard 1-cell moves, straight jumps over an adjacent opponent, and perpendicular sidestep jumps when the straight cell is blocked.
+- **Wall validation (`wall`)**: anchor bounds (`0..7`), overlap/crossing/collinear checks against `occupied_walls`, and BFS reachability (`can_reach_row`, `has_paths_for_points`) so neither player can be completely trapped.
+- **State & turn flow (`game_state.py`)**: initial state setup (including randomized starting turn) and goal-row win checks (`row 8` for `p1`, `row 0` for `p2`).
+- **Web demo (`main.py`, `templates/index.html`)**: minimal Flask API and SVG board with wall racks above/below the grid and hover wall previews.
+
 ## Visuals & Diagrams
 
 ### 1. Graph & Wall-Cut Check
