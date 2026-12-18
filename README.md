@@ -1,6 +1,6 @@
 # The Quoridor (Concept & Prototype)
 
-This repository presents a **concept and playable prototype** of Quoridor, not a finished production release. The goal is to demonstrate how the game mechanics can work in practice: representing the 9×9 board as an undirected graph, validating moves and jumps, enforcing wall placement rules with path reachability checks, and pairing the engine with a lightweight Flask/SVG web board.
+This repository presents a **concept and playable prototype** of Quoridor. The goal is to demonstrate how the game mechanics can work in practice: representing the 9×9 board as an undirected graph, validating moves and jumps, enforcing wall placement rules with path reachability checks, and pairing the engine with a lightweight Flask/SVG web board.
 
 - **Authorship note**: the backend and core game logic (`game_logic.py`, `game_state.py`, `main.py`) were implemented manually by me; the frontend prototype (`templates/index.html`) was built with AI assistance to test moves, wall previews, and turn flow.
 - **Documentation PDF**: [thequoridor.pdf](./thequoridor.pdf)
