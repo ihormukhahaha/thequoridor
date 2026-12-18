@@ -47,9 +47,10 @@ end
 API-->>UI: JSON state + ok/error
 ```
 
+![Board preview](assets/thequoridor_img_1.png)
+
 <!-- Optional exported assets (add PNG/SVG files to assets/):
 ![Graph checks](assets/graph_checks.png)
-![Board preview](assets/board_ui.png)
 -->
 
 ## Run Locally
